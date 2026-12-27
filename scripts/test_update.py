@@ -44,6 +44,12 @@ class ReleaseTest(unittest.TestCase):
             with self.subTest(rows=rows), self.assertRaises(ValueError):
                 self.parse(rows)
 
+    def test_current_release_installs_the_repair_reference(self):
+        self.manifest.write_text("\n".join(self.rows).replace("0.1.0", "0.1.1"), encoding="ascii")
+        current = update.formula("0.1.1", update.parse("0.1.1", self.manifest))
+        self.assertIn('"internal"', current)
+        self.assertIn('"README.md", "docs"', current)
+
     def test_detect_modified_tarball(self):
         entries = self.parse(self.rows)
         update.verify_archives(self.manifest.parent, entries)

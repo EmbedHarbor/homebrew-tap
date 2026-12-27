@@ -8,6 +8,8 @@ ehbom version
 brew test embedharbor/tap/ehbom
 ```
 
+Read the [walkthrough](https://github.com/EmbedHarbor/ehbom/blob/main/docs/walkthrough.md) and [repair facts reference](https://github.com/EmbedHarbor/ehbom/blob/main/internal/repair/README.md) online.
+
 The test uses a bundled synthetic SBOM. It checks validation, batch repair, reassessment and undo, including exact restoration of the original bytes.
 
 To update an existing installation, run `brew update` followed by `brew upgrade embedharbor/tap/ehbom`.
@@ -19,8 +21,8 @@ Homebrew checks the downloaded tarball against the SHA-256 digest pinned in the 
 Verify the upstream release manifest with Sigstore following the release instructions. Place the four tarballs beside the verified `SHA256SUMS`. From the tap root, run the following with Python 3.8 or later.
 
 ```sh
-python3 scripts/update.py 0.1.0 /path/to/SHA256SUMS --verify-archives
-python3 scripts/update.py 0.1.0 /path/to/SHA256SUMS --verify-archives --check
+python3 scripts/update.py 0.1.1 /path/to/SHA256SUMS --verify-archives
+python3 scripts/update.py 0.1.1 /path/to/SHA256SUMS --verify-archives --check
 python3 -B -m unittest discover -s scripts
 ruby -c Formula/ehbom.rb
 git diff -- Formula/ehbom.rb

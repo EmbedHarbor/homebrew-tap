@@ -69,7 +69,7 @@ def formula(version, entries):
   def install
     bin.install "ehbom"
     pkgshare.install "conformance", "testdata", "licenses", "internal"
-    doc.install "NOTICE", "LICENSE", "README.md", "README.zh-CN.md", "docs"
+    doc.install "NOTICE", "LICENSE", "README.md", "docs"
   end
 
   test do
