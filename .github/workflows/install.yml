@@ -1,0 +1,38 @@
+name: Install and test ehbom
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - id: homebrew
+        uses: Homebrew/actions/setup-homebrew@8cb84bb24421587dec8b6428eaff69339e71b29c
+        with:
+          stable: true
+      - name: Test manifest validation and verify the formula against the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$(brew --repository embedharbor/tap)"
+          python3 -B -m unittest discover -s scripts
+          version=$(sed -n 's/^  version "\([0-9.]*\)"$/\1/p' Formula/ehbom.rb)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "v$version" -R EmbedHarbor/ehbom -p SHA256SUMS -p provenance.sigstore.json -D "$RUNNER_TEMP"
+          gh attestation verify "$RUNNER_TEMP/SHA256SUMS" --repo EmbedHarbor/ehbom \
+            --signer-workflow EmbedHarbor/ehbom/.github/workflows/packages.yml --source-ref refs/heads/main \
+            --deny-self-hosted-runners --bundle "$RUNNER_TEMP/provenance.sigstore.json"
+          python3 scripts/update.py "$version" "$RUNNER_TEMP/SHA256SUMS" --check
+      - run: brew install embedharbor/tap/ehbom
+      - run: brew test embedharbor/tap/ehbom
